@@ -227,3 +227,4 @@ __marimo__/
 
 # Benchmark builds and local results of the overclocking scripts
 z2e/bench/build/
+radeon-vii/bench/build/

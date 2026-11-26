@@ -1,0 +1,325 @@
+{
+  "label": "stock",
+  "note": "stock: OverDrive off (ppfeaturemask 0xfff7bfff), power cap 250 W, performance level auto; no Docker containers running",
+  "date": "2026-11-26T04:58:09",
+  "host": "agx-z2e-kubuntu",
+  "kernel": "7.0.0-44-generic",
+  "image": "mixa3607/rocm-gfx906:10.1-complete",
+  "state": {
+    "pci": "0000:4f:00.0",
+    "vbios": "113-D3600200-106",
+    "ppfeaturemask": "0xfff7bfff",
+    "overdrive_enabled": false,
+    "pp_od_clk_voltage": null,
+    "performance_level": "auto",
+    "power_profile": "BOOTUP_DEFAULT",
+    "sclk_levels": "0: 700Mhz \n1: 808Mhz *\n2: 1134Mhz \n3: 1372Mhz \n4: 1546Mhz \n5: 1683Mhz \n6: 1749Mhz \n7: 1773Mhz \n8: 1801Mhz",
+    "mclk_levels": "0: 350Mhz *\n1: 800Mhz \n2: 1000Mhz",
+    "power_cap_w": 250.0,
+    "power_cap_default_w": 250.0,
+    "power_cap_max_w": 250.0,
+    "pcie": "8.0 GT/s PCIe x16"
+  },
+  "results": {
+    "read": {
+      "test": "read",
+      "gbs_median": 858.2,
+      "gbs_max": 870.0,
+      "exit_code": 0,
+      "sensors": {
+        "sclk_mhz": {
+          "min": 699.0,
+          "mean": 699.0,
+          "max": 699.0
+        },
+        "mclk_mhz": {
+          "min": 350.0,
+          "mean": 350.0,
+          "max": 350.0
+        },
+        "power_w": {
+          "min": 19.0,
+          "mean": 19.0,
+          "max": 19.0
+        },
+        "vddgfx_v": {
+          "min": 0.737,
+          "mean": 0.737,
+          "max": 0.737
+        },
+        "edge_c": {
+          "min": 33.0,
+          "mean": 33.5,
+          "max": 34.0
+        },
+        "junction_c": {
+          "min": 38.0,
+          "mean": 38.0,
+          "max": 38.0
+        },
+        "hbm_c": {
+          "min": 35.0,
+          "mean": 35.0,
+          "max": 35.0
+        },
+        "busy_pct": {
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "copy": {
+      "test": "copy",
+      "gbs_median": 798.7,
+      "gbs_max": 806.5,
+      "exit_code": 0,
+      "sensors": {
+        "sclk_mhz": {
+          "min": 699.0,
+          "mean": 734.333,
+          "max": 805.0
+        },
+        "mclk_mhz": {
+          "min": 350.0,
+          "mean": 350.0,
+          "max": 350.0
+        },
+        "power_w": {
+          "min": 20.0,
+          "mean": 20.0,
+          "max": 20.0
+        },
+        "vddgfx_v": {
+          "min": 0.737,
+          "mean": 0.737,
+          "max": 0.737
+        },
+        "edge_c": {
+          "min": 34.0,
+          "mean": 34.667,
+          "max": 36.0
+        },
+        "junction_c": {
+          "min": 38.0,
+          "mean": 38.667,
+          "max": 40.0
+        },
+        "hbm_c": {
+          "min": 36.0,
+          "mean": 36.0,
+          "max": 36.0
+        },
+        "busy_pct": {
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "fp32": {
+      "test": "fp32",
+      "gflops_median": 13305.0,
+      "gflops_max": 13305.0,
+      "steps": 90000,
+      "checksum": 694959.9886696935,
+      "mismatches": 0,
+      "exit_code": 0,
+      "sensors": {
+        "sclk_mhz": {
+          "min": 1562.0,
+          "mean": 1741.0,
+          "max": 1760.0
+        },
+        "mclk_mhz": {
+          "min": 350.0,
+          "mean": 350.0,
+          "max": 350.0
+        },
+        "power_w": {
+          "min": 147.0,
+          "mean": 235.5,
+          "max": 248.0
+        },
+        "vddgfx_v": {
+          "min": 1.056,
+          "mean": 1.057,
+          "max": 1.062
+        },
+        "edge_c": {
+          "min": 34.0,
+          "mean": 45.583,
+          "max": 48.0
+        },
+        "junction_c": {
+          "min": 42.0,
+          "mean": 78.083,
+          "max": 83.0
+        },
+        "hbm_c": {
+          "min": 36.0,
+          "mean": 39.917,
+          "max": 41.0
+        },
+        "busy_pct": {
+          "min": 99.0,
+          "mean": 99.917,
+          "max": 100.0
+        }
+      }
+    },
+    "fp64": {
+      "test": "fp64",
+      "gflops_median": 3379.7,
+      "gflops_max": 3381.4,
+      "steps": 24000,
+      "checksum": 784758.4736264116,
+      "mismatches": 0,
+      "exit_code": 0,
+      "sensors": {
+        "sclk_mhz": {
+          "min": 1758.0,
+          "mean": 1761.833,
+          "max": 1766.0
+        },
+        "mclk_mhz": {
+          "min": 350.0,
+          "mean": 387.5,
+          "max": 800.0
+        },
+        "power_w": {
+          "min": 195.0,
+          "mean": 197.833,
+          "max": 199.0
+        },
+        "vddgfx_v": {
+          "min": 1.062,
+          "mean": 1.062,
+          "max": 1.062
+        },
+        "edge_c": {
+          "min": 42.0,
+          "mean": 44.667,
+          "max": 46.0
+        },
+        "junction_c": {
+          "min": 67.0,
+          "mean": 70.333,
+          "max": 71.0
+        },
+        "hbm_c": {
+          "min": 38.0,
+          "mean": 40.25,
+          "max": 41.0
+        },
+        "busy_pct": {
+          "min": 100.0,
+          "mean": 100.0,
+          "max": 100.0
+        }
+      }
+    },
+    "fp16": {
+      "test": "fp16",
+      "gflops_median": 25533.9,
+      "gflops_max": 25627.7,
+      "steps": 90000,
+      "checksum": 2772738.9448242188,
+      "mismatches": 0,
+      "exit_code": 0,
+      "sensors": {
+        "sclk_mhz": {
+          "min": 1669.0,
+          "mean": 1679.917,
+          "max": 1700.0
+        },
+        "mclk_mhz": {
+          "min": 350.0,
+          "mean": 350.0,
+          "max": 350.0
+        },
+        "power_w": {
+          "min": 244.0,
+          "mean": 251.083,
+          "max": 258.0
+        },
+        "vddgfx_v": {
+          "min": 0.975,
+          "mean": 1.007,
+          "max": 1.018
+        },
+        "edge_c": {
+          "min": 45.0,
+          "mean": 48.333,
+          "max": 49.0
+        },
+        "junction_c": {
+          "min": 77.0,
+          "mean": 79.75,
+          "max": 81.0
+        },
+        "hbm_c": {
+          "min": 39.0,
+          "mean": 41.583,
+          "max": 43.0
+        },
+        "busy_pct": {
+          "min": 100.0,
+          "mean": 100.0,
+          "max": 100.0
+        }
+      }
+    },
+    "vram": {
+      "test": "vram",
+      "gib": 15.19,
+      "passes": 3,
+      "bit_errors": 0,
+      "fill_gbs": 260.5,
+      "check_gbs": 623.4,
+      "exit_code": 0,
+      "sensors": {
+        "sclk_mhz": {
+          "min": 1789.0,
+          "mean": 1789.0,
+          "max": 1789.0
+        },
+        "mclk_mhz": {
+          "min": 1000.0,
+          "mean": 1000.0,
+          "max": 1000.0
+        },
+        "power_w": {
+          "min": 165.0,
+          "mean": 165.0,
+          "max": 165.0
+        },
+        "vddgfx_v": {
+          "min": 1.075,
+          "mean": 1.075,
+          "max": 1.075
+        },
+        "edge_c": {
+          "min": 44.0,
+          "mean": 44.0,
+          "max": 44.0
+        },
+        "junction_c": {
+          "min": 60.0,
+          "mean": 60.0,
+          "max": 60.0
+        },
+        "hbm_c": {
+          "min": 41.0,
+          "mean": 41.0,
+          "max": 41.0
+        },
+        "busy_pct": {
+          "min": 100.0,
+          "mean": 100.0,
+          "max": 100.0
+        }
+      }
+    }
+  }
+}
