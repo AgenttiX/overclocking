@@ -224,3 +224,6 @@ __marimo__/
 
 # Misc
 .idea
+
+# Benchmark builds and local results of the overclocking scripts
+z2e/bench/build/

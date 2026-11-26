@@ -1,0 +1,579 @@
+{
+  "label": "baseline-3466",
+  "note": "BIOS 2601, settings as on agx.fi: DDR4-3466 CL20 (other timings Auto), FCLK Auto, DRAM 1.25 V, SOC 1.05 V, VDDG CCD/IOD 0.95 V, PBO Auto, LLC Auto; amd-pstate-epp powersave/balance_performance; no Docker containers running",
+  "time": "2026-11-26T03:41:40",
+  "system": {
+    "bios": "2601",
+    "bios_date": "05/21/2026",
+    "kernel": "7.0.0-44-generic",
+    "cpufreq_driver": "amd-pstate-epp",
+    "governor": "powersave",
+    "epp": "balance_performance",
+    "boost": "1",
+    "smt": "on",
+    "cmdline": "BOOT_IMAGE=/vmlinuz-7.0.0-44-generic root=/dev/mapper/crypto--vg-crypto--root ro amdgpu.modeset=0 nvidia-drm.modeset=1 gpu_unlock.targets=all"
+  },
+  "memory": null,
+  "numpy": "2.5.5",
+  "edac_before": {
+    "ce": 0,
+    "ue": 0,
+    "edac": true
+  },
+  "tests": {
+    "membw": {
+      "result": {
+        "read": 78.7,
+        "copy": 53.8,
+        "triad": 59.4
+      },
+      "sensors": {
+        "tctl": {
+          "min": 50.0,
+          "mean": 51.85,
+          "max": 53.75
+        },
+        "tccd_max": {
+          "min": 45.5,
+          "mean": 47.7,
+          "max": 52.25
+        },
+        "vcore": {
+          "min": 1.225,
+          "mean": 1.269,
+          "max": 1.325
+        },
+        "vsoc": {
+          "min": 1.025,
+          "mean": 1.031,
+          "max": 1.032
+        },
+        "p_core": {
+          "min": 33.44,
+          "mean": 50.243,
+          "max": 61.978
+        },
+        "p_soc": {
+          "min": 22.17,
+          "mean": 25.777,
+          "max": 27.941
+        },
+        "vrm": {
+          "min": 38.0,
+          "mean": 38.6,
+          "max": 39.0
+        },
+        "water_in": {
+          "min": 36.0,
+          "mean": 36.0,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.4,
+          "max": 36.0
+        },
+        "dimm_max": {
+          "min": 39.75,
+          "mean": 39.75,
+          "max": 39.75
+        },
+        "mhz_max": {
+          "min": 4042.491,
+          "mean": 4153.143,
+          "max": 4242.057
+        },
+        "mhz_mean": {
+          "min": 2253.487,
+          "mean": 3340.807,
+          "max": 3894.155
+        }
+      }
+    },
+    "membw_8t": {
+      "result": {
+        "read": 84.8,
+        "copy": 55.8,
+        "triad": 62.4
+      },
+      "sensors": {
+        "tctl": {
+          "min": 49.125,
+          "mean": 49.896,
+          "max": 50.875
+        },
+        "tccd_max": {
+          "min": 45.5,
+          "mean": 48.5,
+          "max": 52.5
+        },
+        "vcore": {
+          "min": 1.238,
+          "mean": 1.339,
+          "max": 1.369
+        },
+        "vsoc": {
+          "min": 1.032,
+          "mean": 1.032,
+          "max": 1.032
+        },
+        "p_core": {
+          "min": 32.624,
+          "mean": 47.921,
+          "max": 56.82
+        },
+        "p_soc": {
+          "min": 22.17,
+          "mean": 26.17,
+          "max": 27.941
+        },
+        "vrm": {
+          "min": 39.0,
+          "mean": 39.0,
+          "max": 39.0
+        },
+        "water_in": {
+          "min": 36.0,
+          "mean": 36.0,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.0,
+          "max": 35.0
+        },
+        "dimm_max": {
+          "min": 39.75,
+          "mean": 39.792,
+          "max": 40.0
+        },
+        "mhz_max": {
+          "min": 4044.511,
+          "mean": 4217.52,
+          "max": 4267.05
+        },
+        "mhz_mean": {
+          "min": 2261.763,
+          "mean": 2665.532,
+          "max": 3255.477
+        }
+      }
+    },
+    "latency": {
+      "result": {
+        "ns": 91.2
+      },
+      "sensors": {
+        "tctl": {
+          "min": 45.25,
+          "mean": 48.275,
+          "max": 54.875
+        },
+        "tccd_max": {
+          "min": 42.0,
+          "mean": 45.342,
+          "max": 53.75
+        },
+        "vcore": {
+          "min": 1.232,
+          "mean": 1.316,
+          "max": 1.4
+        },
+        "vsoc": {
+          "min": 1.032,
+          "mean": 1.032,
+          "max": 1.032
+        },
+        "p_core": {
+          "min": 17.045,
+          "mean": 25.914,
+          "max": 41.488
+        },
+        "p_soc": {
+          "min": 21.26,
+          "mean": 21.837,
+          "max": 22.778
+        },
+        "vrm": {
+          "min": 39.0,
+          "mean": 39.0,
+          "max": 39.0
+        },
+        "water_in": {
+          "min": 36.0,
+          "mean": 36.0,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.4,
+          "max": 36.0
+        },
+        "dimm_max": {
+          "min": 39.75,
+          "mean": 39.875,
+          "max": 40.0
+        },
+        "mhz_max": {
+          "min": 4042.698,
+          "mean": 4244.5,
+          "max": 4440.34
+        },
+        "mhz_mean": {
+          "min": 1946.725,
+          "mean": 2238.81,
+          "max": 2690.221
+        }
+      }
+    },
+    "dgemm_1t": {
+      "result": {
+        "gflops_best": 55.7,
+        "gflops_median": 52.6,
+        "runs": 8,
+        "n": 4096
+      },
+      "sensors": {
+        "tctl": {
+          "min": 46.5,
+          "mean": 67.753,
+          "max": 71.625
+        },
+        "tccd_max": {
+          "min": 46.25,
+          "mean": 65.602,
+          "max": 72.5
+        },
+        "vcore": {
+          "min": 1.232,
+          "mean": 1.316,
+          "max": 1.4
+        },
+        "vsoc": {
+          "min": 1.032,
+          "mean": 1.032,
+          "max": 1.032
+        },
+        "p_core": {
+          "min": 21.206,
+          "mean": 33.248,
+          "max": 45.294
+        },
+        "p_soc": {
+          "min": 21.26,
+          "mean": 22.081,
+          "max": 23.082
+        },
+        "vrm": {
+          "min": 39.0,
+          "mean": 39.0,
+          "max": 39.0
+        },
+        "water_in": {
+          "min": 36.0,
+          "mean": 36.0,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.341,
+          "max": 36.0
+        },
+        "dimm_max": {
+          "min": 39.75,
+          "mean": 39.773,
+          "max": 40.0
+        },
+        "mhz_max": {
+          "min": 4042.394,
+          "mean": 4185.947,
+          "max": 4416.489
+        },
+        "mhz_mean": {
+          "min": 1992.276,
+          "mean": 2231.217,
+          "max": 2545.158
+        }
+      }
+    },
+    "sysbench_1t": {
+      "result": {
+        "events_per_s": 1810.49
+      },
+      "sensors": {
+        "tctl": {
+          "min": 49.125,
+          "mean": 58.754,
+          "max": 69.625
+        },
+        "tccd_max": {
+          "min": 45.75,
+          "mean": 50.196,
+          "max": 58.0
+        },
+        "vcore": {
+          "min": 1.232,
+          "mean": 1.315,
+          "max": 1.4
+        },
+        "vsoc": {
+          "min": 1.032,
+          "mean": 1.032,
+          "max": 1.032
+        },
+        "p_core": {
+          "min": 17.045,
+          "mean": 31.529,
+          "max": 62.857
+        },
+        "p_soc": {
+          "min": 20.956,
+          "mean": 22.42,
+          "max": 26.119
+        },
+        "vrm": {
+          "min": 39.0,
+          "mean": 39.0,
+          "max": 39.0
+        },
+        "water_in": {
+          "min": 35.0,
+          "mean": 35.786,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.0,
+          "max": 35.0
+        },
+        "dimm_max": {
+          "min": 39.75,
+          "mean": 39.812,
+          "max": 40.0
+        },
+        "mhz_max": {
+          "min": 4042.436,
+          "mean": 4240.722,
+          "max": 4416.813
+        },
+        "mhz_mean": {
+          "min": 2048.601,
+          "mean": 2423.986,
+          "max": 2983.978
+        }
+      }
+    },
+    "fma_1t": {
+      "result": {
+        "gflops": 65.6,
+        "effective_mhz": 4101.0
+      },
+      "sensors": {
+        "tctl": {
+          "min": 48.625,
+          "mean": 63.336,
+          "max": 67.0
+        },
+        "tccd_max": {
+          "min": 46.5,
+          "mean": 65.184,
+          "max": 71.5
+        },
+        "vcore": {
+          "min": 1.238,
+          "mean": 1.356,
+          "max": 1.388
+        },
+        "vsoc": {
+          "min": 1.032,
+          "mean": 1.032,
+          "max": 1.032
+        },
+        "p_core": {
+          "min": 20.39,
+          "mean": 36.667,
+          "max": 62.232
+        },
+        "p_soc": {
+          "min": 20.956,
+          "mean": 22.043,
+          "max": 27.638
+        },
+        "vrm": {
+          "min": 39.0,
+          "mean": 39.0,
+          "max": 39.0
+        },
+        "water_in": {
+          "min": 35.0,
+          "mean": 35.684,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.0,
+          "max": 35.0
+        },
+        "dimm_max": {
+          "min": 39.75,
+          "mean": 39.763,
+          "max": 40.0
+        },
+        "mhz_max": {
+          "min": 4042.44,
+          "mean": 4156.59,
+          "max": 4217.133
+        },
+        "mhz_mean": {
+          "min": 2069.821,
+          "mean": 2448.944,
+          "max": 3663.604
+        }
+      }
+    },
+    "dgemm_all": {
+      "result": {
+        "gflops_best": 1036.0,
+        "gflops_median": 1016.8,
+        "runs": 54,
+        "n": 8192
+      },
+      "sensors": {
+        "tctl": {
+          "min": 59.125,
+          "mean": 65.691,
+          "max": 74.0
+        },
+        "tccd_max": {
+          "min": 54.75,
+          "mean": 59.37,
+          "max": 69.0
+        },
+        "vcore": {
+          "min": 1.05,
+          "mean": 1.085,
+          "max": 1.382
+        },
+        "vsoc": {
+          "min": 1.032,
+          "mean": 1.032,
+          "max": 1.032
+        },
+        "p_core": {
+          "min": 25.973,
+          "mean": 128.649,
+          "max": 153.636
+        },
+        "p_soc": {
+          "min": 21.564,
+          "mean": 26.207,
+          "max": 28.549
+        },
+        "vrm": {
+          "min": 39.0,
+          "mean": 41.035,
+          "max": 42.0
+        },
+        "water_in": {
+          "min": 35.0,
+          "mean": 35.426,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.0,
+          "max": 35.0
+        },
+        "dimm_max": {
+          "min": 39.75,
+          "mean": 40.48,
+          "max": 41.25
+        },
+        "mhz_max": {
+          "min": 3734.936,
+          "mean": 3815.797,
+          "max": 4230.076
+        },
+        "mhz_mean": {
+          "min": 2217.249,
+          "mean": 3360.928,
+          "max": 3749.175
+        }
+      }
+    },
+    "fma_all": {
+      "result": {
+        "gflops": 1952.0,
+        "effective_mhz": 3812.0
+      },
+      "sensors": {
+        "tctl": {
+          "min": 64.5,
+          "mean": 64.857,
+          "max": 68.25
+        },
+        "tccd_max": {
+          "min": 54.75,
+          "mean": 64.809,
+          "max": 66.0
+        },
+        "vcore": {
+          "min": 1.113,
+          "mean": 1.147,
+          "max": 1.363
+        },
+        "vsoc": {
+          "min": 1.032,
+          "mean": 1.032,
+          "max": 1.038
+        },
+        "p_core": {
+          "min": 44.899,
+          "mean": 125.666,
+          "max": 134.087
+        },
+        "p_soc": {
+          "min": 20.652,
+          "mean": 21.797,
+          "max": 25.815
+        },
+        "vrm": {
+          "min": 42.0,
+          "mean": 42.595,
+          "max": 43.0
+        },
+        "water_in": {
+          "min": 36.0,
+          "mean": 36.0,
+          "max": 36.0
+        },
+        "water_out": {
+          "min": 35.0,
+          "mean": 35.559,
+          "max": 36.0
+        },
+        "dimm_max": {
+          "min": 41.0,
+          "mean": 41.014,
+          "max": 41.25
+        },
+        "mhz_max": {
+          "min": 3864.088,
+          "mean": 3877.502,
+          "max": 4193.082
+        },
+        "mhz_mean": {
+          "min": 3065.774,
+          "mean": 3280.857,
+          "max": 3805.984
+        }
+      }
+    }
+  },
+  "edac_after": {
+    "ce": 0,
+    "ue": 0,
+    "edac": true
+  },
+  "edac_ranks": {}
+}
