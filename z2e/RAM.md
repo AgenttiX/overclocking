@@ -12,11 +12,25 @@ the first try. Read [`README.md`](README.md) first (preparations, recovery, benc
 | DRAM chips | **Micron 8 Gbit E-die** (the datasheet says "MICRON (E-DIE)"). Kingston may use either the 2666 bin (D9VPP) or the 3200 bin (D9WFL/D9WFP) of it ([PCN of the SODIMM sibling](https://media.kingston.com/pcn/PCN_KSM26SED8_16ME_C1.pdf)); the FBGA code is printed on the chips, which are under the water cooling here |
 | Layout | 4 channels x 2 DIMMs per channel (2DPC) x 2 ranks = **4 ranks per channel**, the hardest load for the memory controller |
 | Cooling | water-cooled (Alphacool D-RAM modules on Aurora Plexi X4 blocks): 40-42 °C on the module sensors (jc42) with 36 °C water |
-| Current settings ([agx.fi](https://agx.fi/it/hardware.html#bios-settings)) | **DDR4-3466**, CAS 20, all other timings Auto, FCLK Auto (1733 MHz, 1:1), DRAM AB/CD 1.25 V, SOC 1.05 V, VDDG CCD/IOD 0.95 V |
-| Measured (2026-11-26, [`results/`](results)) | read 78.7 GB/s, triad 59.4 GB/s (`bench.py`, 32 threads); read 84.8 GB/s with 8 threads, 1 per CCX (`membw_8t`, as the CPU expert pool of vllm-rtx3090-flash-next); latency 91.2 ns (1 GiB pointer chase); 0 ECC errors since boot |
-| Theoretical bandwidth | 4 channels x 8 bytes x 3466 MT/s = 110.9 GB/s (3600: 115.2, 3733: 119.5) |
+| Settings now (2026-11-26) | **stock**: DDR4-2666 CL20 (the SPD's CL19 rounded up by GDM), all timings Auto, FCLK 1333 (1:1), SOC 0.885 V read |
+| Previous overclock ([agx.fi](https://agx.fi/it/hardware.html#bios-settings)) | **DDR4-3466**, CAS 20, all other timings Auto, FCLK Auto (1733 MHz, 1:1), DRAM AB/CD 1.25 V, SOC 1.05 V, VDDG CCD/IOD 0.95 V |
+| Theoretical bandwidth | 4 channels x 8 bytes x 2666 MT/s = 85.3 GB/s (3466: 110.9, 3600: 115.2, 3733: 119.5) |
 
-The memory is therefore already overclocked by 30 % from 2666, with loose Auto timings. What is left:
+Measured on 2026-11-26 (`bench.py`, [`results/`](results); 0 new ECC errors in both runs):
+
+| Test | Stock DDR4-2666 | DDR4-3466 CL20 | 3466 vs stock |
+| --- | --- | --- | --- |
+| Read / triad, 32 threads | 64.1 / 47.6 GB/s | 78.7 / 59.4 GB/s | +23 % / +25 % |
+| Read, 8 threads, 1 per CCX (`membw_8t`, as the CPU expert pool of vllm-rtx3090-flash-next) | 66.6 GB/s | 84.8 GB/s | **+27 %** |
+| Latency (1 GiB pointer chase) | 107.1 ns | 91.2 ns | **−15 %** |
+| SoC power (zenpower, under a load) | 6 W | 22 W | +16 W |
+
+The 3466 overclock therefore gave about as much bandwidth as its +30 % of clock (+27 % with the 8 threads of the
+expert pool), and flash-next decoded 7-16 % faster with it
+([its README](../../agx-ai/vllm-rtx3090-flash-next/README.md#radeon-vii-in-prefill-and-automatic-re-ranking-2026-11-25):
+chat 54.3 → 60.4, generation at 6.4k 67.9 → 72.4, edits 69.8 → 81.0 t/s, 2026-11-24/25). All timings of the 3466
+setting except CAS were Auto, i.e. as loose in nanoseconds as at 2666 (see [below](#what-auto-uses-zentimings-2026-11-26)).
+What is left on top of 3466:
 
 - **Frequency: +4 % at most** (3600 / FCLK 1800; 3733 / FCLK 1866 is the 1:1 ceiling of Threadripper 3000 and
   depends on the IO die).
@@ -25,6 +39,38 @@ The memory is therefore already overclocked by 30 % from 2666, with loose Auto t
   the failsafe settings; [TechPowerUp](https://www.techpowerup.com/review/amd-ryzen-threadripper-3000-overclocking-deep-dive-asus-rog-zenith-ii-extreme/)).
   Those were single-rank Samsung B-die, which tightens much further than dual-rank Micron E-die, so expect less:
   my estimate is +5-10 % read bandwidth and 80-85 ns latency.
+
+## What Auto uses (ZenTimings, 2026-11-26)
+
+ZenTimings reports of both settings, read with `uv run z2e/zentimings/zentimings.py`
+([`zentimings/`](zentimings); all 4 channels identical):
+
+| | Stock | 3466 CL20 |
+| --- | --- | --- |
+| MT/s, MCLK / UCLK / FCLK | 2666, 1333 / 1333 / 1333 | 3466, 1733 / 1733 / 1733 |
+| VDDCR SOC / VDDG IOD (read) | 0.885 V / 0.897 V | **1.031 V** / 0.947 V (set: 1.05 V / 0.95 V) |
+| CL-RCDRD-RCDWR-RP-RAS-RC | 20-19-19-19-43-62 | 20-24-24-24-56-80 |
+| ... in ns | 15.0-14.3-14.3-14.3-32.3-46.5 | **11.5**-13.8-13.8-13.8-32.3-46.2 |
+| tRFC | 467 = 350 ns | 606 = 350 ns |
+| RRDS / RRDL / FAW | 4 / 7 / 28 | 6 / 9 / 37 |
+| WTRS / WTRL / WR / RTP | 4 / 10 / 20 / 10 | 5 / 13 / 26 / 14 |
+| RDWR / WRRD | 11 / 1 | 14 / 7 |
+| RDRDSCL / WRWRSCL; SD / DD | 4 / 4; 5-5-7-7 | 5 / 5; 5-5-7-7 |
+| GDM, Cmd, Power Down | on, 1T, off | on, 1T, off |
+| ProcODT; RttNom / Wr / Park | 43.6 Ω; RZQ/6 / RZQ/3 / RZQ/1 | the same |
+| CAD bus Clk / AddrCmd / CsOdt / Cke | 24 / 20 / 24 / 24 Ω | the same |
+
+What this means:
+
+- **Auto keeps the SPD's nanoseconds.** At 3466, only CAS (set to 20) is tighter than at 2666; tRCD, tRP, tRAS, tRC
+  and tRFC are the same in nanoseconds. All of the 3466 gain came from the transfer rate, the FCLK and CAS. The
+  timings are untouched, which is where [Steps 3-5](#step-3-primary-timings) come in.
+- **The termination and the CAD bus did not change between 2666 and 3466.** They are already close to 1usmus's
+  recommendation, so [Step 1](#step-1-fix-the-termination-and-the-drive-strengths) only pins them.
+- **GDM on, 1T and Power Down off** are already the Auto values.
+- **The SOC reads ~0.02 V below the setting** (1.031 V for 1.05 V), and 0.885 V at stock. The SOC voltage costs
+  power: 22 W instead of 6 W under a load. The DRAM voltage is not in the report (the BIOS table of this board does
+  not give it).
 
 ## Rules
 
@@ -41,9 +87,9 @@ The memory is therefore already overclocked by 30 % from 2666, with loose Auto t
 
    | Voltage | Now | Daily maximum | Source |
    | --- | --- | --- | --- |
-   | DRAM AB / CD | 1.25 V | **1.40 V** (water-cooled), stay below 50 °C on the modules | E-die is commonly run at 1.35-1.45 V; ComputerBase used 1.41 V for 3800 on single-rank E-die; agx.fi: 1.4 V with good cooling. The DRAM voltage has 0.01 V steps |
-   | VDDCR SOC (CPU SOC Voltage) | 1.05 V | **1.10 V** (absolute 1.15 V) | 1usmus ran 8 DIMMs at 3733 with 1.025 V (1.1 V read back); forums: ≤ 1.15-1.2 V for Zen 2 |
-   | VDDG CCD / VDDG IOD | 0.95 V | **1.05 V**, and at least 0.05 V below SOC | 1usmus: 0.95 V is enough for FCLK 1800, safe up to 1.1 V; VDDG is derived from SOC, so SOC must be higher |
+   | DRAM AB / CD | 1.25 V (at 3466) | **1.40 V** (water-cooled), stay below 50 °C on the modules | E-die is commonly run at 1.35-1.45 V; ComputerBase used 1.41 V for 3800 on single-rank E-die; agx.fi: 1.4 V with good cooling. The DRAM voltage has 0.01 V steps |
+   | VDDCR SOC (CPU SOC Voltage) | 1.05 V (at 3466; reads 1.031 V) | **1.10 V** (absolute 1.15 V) | 1usmus ran 8 DIMMs at 3733 with 1.025 V (1.1 V read back); forums: ≤ 1.15-1.2 V for Zen 2 |
+   | VDDG CCD / VDDG IOD | 0.95 V (at 3466) | **1.05 V**, and at least 0.05 V below SOC | 1usmus: 0.95 V is enough for FCLK 1800, safe up to 1.1 V; VDDG is derived from SOC, so SOC must be higher |
    | CLDO VDDP | Auto (~0.9 V) | leave at Auto | 1usmus: 0.9 V trains everything from 2133 to 4333 |
 
 
@@ -51,10 +97,14 @@ The memory is therefore already overclocked by 30 % from 2666, with loose Auto t
 
 1. Do the [preparations of README.md](README.md#preparations): BIOS profile of the current state, the BitLocker
    recovery key, `uv sync`, stress tools, `rasdaemon`.
-2. **Record the timings that Auto actually uses at 3466.** The BIOS shows only "Auto". On Windows, run
-   [ZenTimings](https://github.com/irusanov/ZenTimings) (supports Castle Peak) and save a screenshot into this
-   directory (e.g. `zentimings-3466-auto.png`). It shows all timings, ProcODT, RTT_NOM/WR/PARK, the CAD bus drive
-   strengths, GDM, Cmd2T, Power Down and the FCLK/UCLK/MCLK. These are the fallbacks for every later step.
+2. **Record the timings that Auto actually uses.** Done on 2026-11-26 for stock and for 3466: see
+   [What Auto uses](#what-auto-uses-zentimings-2026-11-26). After each step, save a new report from
+   [ZenTimings](https://github.com/irusanov/ZenTimings) on Windows (the JSON export, into
+   [`zentimings/`](zentimings), named like `2026-11-26_3466MHz_CL20.json`) and compare it with the previous one:
+   ```bash
+   uv run z2e/zentimings/zentimings.py --diff
+   ```
+   The report shows what the memory controller actually uses, which can differ from what was entered in the BIOS.
    Linux has no working equivalent for Castle Peak (ZenTimings is Windows-only; ryzen_smu does not read the PM table
    of Castle Peak and TuxTimings targets Zen 5).
 3. **Check that ECC errors are reported.** ECC is on (`/sys/devices/system/edac/mc/mc0` exists with 16 ranks, i.e.
@@ -68,25 +118,32 @@ The memory is therefore already overclocked by 30 % from 2666, with loose Auto t
    the overclocking itself (Step 3 or 4 typically produces some) prove that the reporting works; on a Zenith II
    Extreme Alpha with a 3990X, Windows logged them as WHEA event 47
    ([Passmark forum](https://forums.passmark.com/memtest86/53909-ecc-injection-and-3990x?p=53929)).
-4. **Test the current state** for 1 hour (`stressapptest`, see [Testing](#testing)). The current 3466 settings have
-   never been verified with the ECC counters. If corrected errors appear already now, raise the DRAM voltage
-   to 1.30 V or go back to 3200 before going further.
+4. **Restore 3466 and test it** for 1 hour (`stressapptest`, see [Testing](#testing)). The computer is at stock now.
+   Load the 3466 profile (or enter the [agx.fi](https://agx.fi/it/hardware.html#bios-settings) values: DDR4-3466,
+   CAS 20, DRAM 1.25 V, SOC 1.05 V, VDDG 0.95 / 0.95 V), check with a ZenTimings report that it matches
+   `2026-11-26_3466MHz_CL20.json` (`--diff` shows only the date and the temperatures), and run
+   `bench.py run --label 3466-2`. The first 3466 run may have had other load (its single-thread results were 4 %
+   lower than at stock, which the memory does not explain). The 3466 settings have never been verified with the ECC
+   counters. If corrected errors appear already now, raise the DRAM voltage to 1.30 V or go back to 3200 before going
+   further.
 
 ## Step 1: fix the termination and the drive strengths
 
-At 3466, copy from ZenTimings into the BIOS (Ai Tweaker > DRAM Timing Control, near the end of the list):
-**ProcODT, RttNom, RttWr, RttPark, MemCadBusClkDrvStren, MemCadBusAddrCmdDrvStren, MemCadBusCsOdtDrvStren,
-MemCadBusCkeDrvStren**, and set:
+Set the values that Auto used at both 2666 and 3466 (ZenTimings, 2026-11-26) manually in the BIOS
+(Ai Tweaker > DRAM Timing Control, near the end of the list), so that they stay the same at 3600:
 
-| Setting | Value | Why |
-| --- | --- | --- |
-| Gear Down Mode | **Enabled** | needed for 1T with 4 ranks per channel; rounds odd CAS latencies up to even |
-| Cmd2T | **1T** | with GDM enabled |
-| Power Down Enable | **Disabled** | power-down saves a few watts at idle but adds latency |
+| Setting | Value | Auto used (2666 and 3466) | Why |
+| --- | --- | --- | --- |
+| ProcODT | **43.6 Ω** | 43.6 Ω | within 1usmus's 36.9-53.3 Ω for dual-rank |
+| RttNom / RttWr / RttPark | **RZQ/6 / RZQ/3 / RZQ/1** | the same (40 / 80 / 240 Ω) | 1usmus: RZQ/7 / RZQ/3 / RZQ/1; RttNom RZQ/7 is a fallback in [Step 6](#step-6-if-it-is-not-stable) |
+| MemCadBus Clk / AddrCmd / CsOdt / Cke DrvStren | **24 / 20 / 24 / 24 Ω** | the same | 1usmus: 24-20-20-24; CsOdt 20 is a fallback in Step 6 |
+| Gear Down Mode | **Enabled** | Enabled | needed for 1T with 4 ranks per channel; rounds odd CAS latencies up to even (the SPD's CL19 runs as CL20) |
+| Cmd2T | **1T** | 1T | with GDM enabled |
+| Power Down Enable | **Disabled** | Disabled | power-down saves a few watts at idle but adds latency |
 
 Run the quick test and `bench.py run --label 3466-fixed`. Nothing should change; this only stops the BIOS from
-picking different values at a different frequency. If ZenTimings shows values different from the 1usmus recommendation
-for 8 dual-rank modules below, keep the Auto values for now: they are what trains on this board.
+picking different values at a different frequency. Then save a ZenTimings report and check with `--diff` that only the
+date changed.
 
 1usmus's recommendation for 8 modules (dual-rank or 8 x single-rank) on HEDT
 ([TechPowerUp, page 6](https://www.techpowerup.com/review/amd-ryzen-threadripper-3000-overclocking-deep-dive-asus-rog-zenith-ii-extreme/6.html)):
@@ -127,21 +184,25 @@ faster, but the fabric runs at half speed with much higher latency, which is slo
 E-die tightens CAS well with voltage, tRCD poorly. Lower one timing at a time, in this order. If a step is unstable,
 first give it +0.02-0.03 V DRAM (up to 1.40 V); if that does not help, go back one step.
 
-| Timing | Start | Try | Notes |
+The "Auto" column is what Auto used at 3466 (ZenTimings, 2026-11-26), with the value that the same nanoseconds give
+at 3600 in parentheses. Auto keeps the SPD's nanoseconds: tRCD and tRP are 13.9 ns at 3466 and 14.3 ns at 2666.
+
+| Timing | Auto at 3466 (3600) | Try | Notes |
 | --- | --- | --- | --- |
-| DRAM CAS# Latency | 20 | 18 → 16 | even values only (GDM). CL16 at 3600 needs ~1.38-1.40 V on E-die; CL18 is the realistic target for 4 ranks per channel |
-| Trcdrd | Auto (~21-22) | 20 → 19 → 18 | the weak timing of E-die; low bins need a high tRCD |
-| Trcdwr | Auto | same as Trcdrd, then try 2-4 lower | write tRCD is not critical but is free to lower |
-| DRAM RAS# PRE Time (tRP) | Auto | = Trcdrd | |
-| DRAM RAS# ACT Time (tRAS) | Auto (~42) | 38 → 36 | lower values gain nothing measurable |
-| Trc | Auto (~64) | tRP + tRAS | |
+| DRAM CAS# Latency | 20 (set) | 18 → 16 | even values only (GDM). CL16 at 3600 needs ~1.38-1.40 V on E-die; CL18 is the realistic target for 4 ranks per channel |
+| Trcdrd | 24 (25) | 22 → 20 → 19 → 18 | the weak timing of E-die; low bins need a high tRCD. The biggest step from Auto |
+| Trcdwr | 24 (25) | same as Trcdrd, then try 2-4 lower | write tRCD is not critical but is free to lower |
+| DRAM RAS# PRE Time (tRP) | 24 (25) | = Trcdrd | |
+| DRAM RAS# ACT Time (tRAS) | 56 (58) | 42 → 38 → 36 | lower values gain nothing measurable |
+| Trc | 80 (84) | tRP + tRAS | |
 
 Run the quick test after each change and the 1-hour test at the end. `bench.py run --label 3600-cl18-...`.
 
 ## Step 4: tRFC
 
 The refresh cycle time is long on E-die and gives a large part of the latency gain. Auto uses the SPD value
-(350 ns), i.e. ~630 clocks at 3600 (tRFC in clocks = ns x memory clock in MHz / 1000, memory clock = 1800 at 3600).
+(350 ns): 467 clocks at 2666 and 606 at 3466 (ZenTimings), i.e. ~630 at 3600 (tRFC in clocks = ns x memory clock in
+MHz / 1000, memory clock = 1800 at 3600).
 E-die has a wall at ~300 ns that more voltage does not move
 ([ComputerBase](https://www.computerbase.de/2020-01/micron-rev.-e-test-crucial-ballistix-tactical-tracer-rgb-ryzen-3000/)).
 
@@ -161,15 +222,17 @@ re-check at the highest module temperature (the long test).
 Starting values from 1usmus's DDR4-3733 profile for 8 modules, adjusted for dual-rank 2DPC. Set them one group at
 a time and test after each group:
 
-| Group | Timings | Value | Notes |
-| --- | --- | --- | --- |
-| Activate | TrrdS / TrrdL / Tfaw | **4 / 6 / 16** | if unstable: 4 / 8 / 24 |
-| Write recovery | Twr / Trtp | **12 / 8** | then try Trtp 6 |
-| Write to read | TwtrS / TwtrL | **4 / 12** | |
-| Turnarounds | Trdwr / Twrrd | **10 / 4** | 1usmus used 8 / 4 for single-rank; dual-rank 2DPC usually needs Trdwr 9-11 |
-| Same/different rank | TrdrdSc / TrdrdScl / TwrwrSc / TwrwrScl | **1 / 4 / 1 / 4** | |
-| Different DIMM | TrdrdSd / TrdrdDd / TwrwrSd / TwrwrDd | **Auto** first; then try 5 / 5 / 7 / 7 | these matter with 4 ranks per channel and are a common cause of errors that appear only under mixed load |
-| Others | Tcke / Trcpage | 1 / Auto | Zen 2 has no tREFI setting; leave Trcpage at Auto |
+| Group | Timings | Auto at 3466 | Value | Notes |
+| --- | --- | --- | --- | --- |
+| Activate | TrrdS / TrrdL / Tfaw | 6 / 9 / 37 | **4 / 6 / 16** | if unstable: 4 / 8 / 24 |
+| Write recovery | Twr / Trtp | 26 / 14 | **12 / 8** | then try Trtp 6 |
+| Write to read | TwtrS / TwtrL | 5 / 13 | **4 / 12** | |
+| Turnarounds | Trdwr / Twrrd | 14 / 7 | **10 / 4** | 1usmus used 8 / 4 for single-rank; dual-rank 2DPC usually needs Trdwr 9-11 |
+| Same/different rank | TrdrdSc / TrdrdScl / TwrwrSc / TwrwrScl | 1 / 5 / 1 / 5 | **1 / 4 / 1 / 4** | |
+| Different DIMM | TrdrdSd / TrdrdDd / TwrwrSd / TwrwrDd | 5 / 5 / 7 / 7 | **Auto** (= 5 / 5 / 7 / 7) | these matter with 4 ranks per channel and are a common cause of errors that appear only under mixed load; Auto already uses the usual values |
+| Others | Tcke / Trcpage | 0 / 0 | Auto / Auto | Zen 2 has no tREFI setting (Auto: 7.8 µs) |
+
+The write latency (Tcwl) follows the CAS latency on Auto (18 at 3466 with CL20); leave it at Auto.
 
 ## Step 6: if it is not stable
 
@@ -214,7 +277,8 @@ Watch `monitor.py` in a second terminal during each test: **any new CE fails the
 
 | Date | Settings | Result |
 | --- | --- | --- |
-| 2026-11-26 | DDR4-3466 CL20, others Auto, FCLK Auto, DRAM 1.25 V, SOC 1.05 V, VDDG 0.95/0.95 V | baseline: read 78.7 GB/s, triad 59.4 GB/s, 8 threads 84.8 GB/s, 91.2 ns; 0 CE since boot; not stress tested |
+| 2026-11-26 | DDR4-3466 CL20, others Auto, FCLK Auto, DRAM 1.25 V, SOC 1.05 V, VDDG 0.95/0.95 V | baseline: read 78.7 GB/s, triad 59.4 GB/s, 8 threads 84.8 GB/s, 91.2 ns; 0 CE since boot; not stress tested. ZenTimings: `2026-11-26_3466MHz_CL20.json` |
+| 2026-11-26 | stock: DDR4-2666 CL20 (Auto), FCLK 1333, SOC Auto (0.885 V) | read 64.1 GB/s, triad 47.6 GB/s, 8 threads 66.6 GB/s, 107.1 ns; 0 CE. ZenTimings: `2026-11-26_stock.json` |
 
 ## Sources
 
@@ -231,5 +295,7 @@ Watch `monitor.py` in a second terminal during each test: **any new CE fails the
   (ECC masks marginal overclocks; KSM26ED8/16ME at DDR4-3600 on AM4)
 - [ASUS ROG Zenith II Extreme specifications](https://rog.asus.com/motherboards/rog-zenith/rog-zenith-ii-extreme-model/spec/)
   (ECC and non-ECC unbuffered, up to DDR4-4733 O.C.)
+- [ZenTimings](https://github.com/irusanov/ZenTimings) and its register decoding in
+  [ZenStates-Core](https://github.com/irusanov/ZenStates-Core) (ProcODT and drive strength codes)
 - [Linux RAS documentation](https://docs.kernel.org/admin-guide/ras.html) (EDAC counters)
 - [agx.fi: hardware and BIOS settings of agx-z2e](https://agx.fi/it/hardware.html)

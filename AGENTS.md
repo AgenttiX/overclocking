@@ -11,7 +11,9 @@ The BIOS settings of agx-z2e are documented at https://agx.fi/it/hardware.html#b
 - `radeon-vii/`: Radeon VII core and HBM2 overclocking (amdgpu OverDrive), scripts in `radeon-vii/bench/`, results in
   `radeon-vii/results/`
 - `z2e/`: CPU and RAM overclocking guides (`README.md`, `CPU.md`, `RAM.md`), scripts in `z2e/bench/`,
-  benchmark results as JSON in `z2e/results/` (committed: they are the history of the settings)
+  benchmark results as JSON in `z2e/results/` (committed: they are the history of the settings). ZenTimings reports
+  (JSON exports from Windows, CRLF or LF) of each memory setting are in `z2e/zentimings/`; read them with
+  `uv run z2e/zentimings/zentimings.py [--diff]` rather than the raw JSON
 
 ## Conventions
 

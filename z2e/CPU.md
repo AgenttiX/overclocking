@@ -15,7 +15,8 @@ a memory overclock that is not stable makes every CPU test unreliable.
 | Settings now | PBO Auto, Core Performance Boost Auto, CPU Core Ratio Auto, CPU Core Voltage Auto, CPU Load-line Calibration Auto, Performance Enhancer Auto ([agx.fi](https://agx.fi/it/hardware.html#bios-settings)); BIOS 2601 |
 | Linux | `amd-pstate-epp` (supported on TRX40 since Linux 6.9), governor `powersave`, EPP `balance_performance`; preferred cores (`prefcore`) enabled |
 
-Measured on 2026-11-26 ([`results/`](results), `bench.py`):
+Measured on 2026-11-26 ([`results/`](results), `bench.py`), with the RAM at DDR4-3466 (at stock RAM, `fma_all`
+reached 3.86 GHz, 1978 GFLOPS: see below):
 
 | Load | Clock | Power, temperature | Throughput |
 | --- | --- | --- | --- |
@@ -29,6 +30,11 @@ reliability model, "FIT"), i.e. the CPU does not *want* more voltage with all co
 limits will therefore change little for FP64 (as 1usmus found: "an unreasonable increase in TDP with a mediocre
 increase in CPU frequencies"); what can help is **PBO Scalar** (it relaxes the FIT limit) and above all a **manual
 per-CCX overclock** (it sets the voltage directly).
+
+**The memory overclock costs a little all-core clock under PBO.** With the RAM at stock (SOC 0.885 V, 6 W SoC power)
+`fma_all` ran at 3.86 GHz with Vcore 1.172 V; at DDR4-3466 (SOC 1.03 V, 22 W) at 3.81 GHz with 1.147 V (2026-11-26).
+So keep the SOC voltage no higher than the memory needs ([RAM.md](RAM.md)). The manual per-CCX overclock of Step 3
+does not depend on this.
 
 ## The knobs of Zen 2
 
@@ -253,6 +259,7 @@ single-core clocks from `corecycle.py` at stock are the better measure.
 | Date | Settings | Result |
 | --- | --- | --- |
 | 2026-11-26 | stock (PBO Auto), RAM as on agx.fi (DDR4-3466 CL20) | baseline: 1T 4.44 GHz, `fma_1t` 66 GFLOPS (4.10 GHz), `fma_all` 1952 GFLOPS at 3.81 GHz, 126 W core, Tctl 68 °C; DGEMM 1017 GFLOPS |
+| 2026-11-26 | stock (PBO Auto), RAM at stock (DDR4-2666) | `fma_all` 1978 GFLOPS at 3.86 GHz, 134 W core + 6 W SoC; 1T the same; DGEMM 999-1038 GFLOPS |
 
 ## Sources
 

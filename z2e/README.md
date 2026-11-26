@@ -8,6 +8,7 @@ the first try, with baseline measurements from 2026-11-26.
 - [`CPU.md`](CPU.md): the CPU, step by step
 - [`bench/`](bench): benchmark, monitoring and per-core stability scripts (run with `uv`)
 - [`results/`](results): benchmark results as JSON, one file per run, committed
+- [`zentimings/`](zentimings): ZenTimings reports (JSON, from Windows) of each memory setting, and their parser
 
 ## Hardware
 
@@ -15,7 +16,7 @@ the first try, with baseline measurements from 2026-11-26.
 | --- | --- |
 | Motherboard | ASUS ROG Zenith II Extreme (TRX40), BIOS **2601** (the latest, 2026-09; 2402 = AGESA PI 1.0.0.F). agx.fi notes that 1603 was buggy |
 | CPU | AMD Ryzen Threadripper 3970X, 32 cores (4 CCDs, 8 CCXs), 280 W |
-| RAM | 8 x 16 GB Kingston KSM26ED8/16ME (DDR4-2666 CL19 1.2 V, ECC UDIMM, dual-rank, Micron E-die), 2 DIMMs per channel in 4 channels; running at **DDR4-3466** CL20 1.25 V |
+| RAM | 8 x 16 GB Kingston KSM26ED8/16ME (DDR4-2666 CL19 1.2 V, ECC UDIMM, dual-rank, Micron E-die), 2 DIMMs per channel in 4 channels; at **stock** (DDR4-2666) since 2026-11-26, before that at **DDR4-3466** CL20 1.25 V |
 | Cooling | custom loop: EK-Quantum Momentum block for this board (CPU + VRM), Alphacool water blocks on the RAM, 2 x 480 + 2 x 360 mm radiators, 2 x D5 |
 | PSU | Corsair AX1600i |
 | GPUs | RTX 3090 (vLLM, desktop), Radeon VII (vLLM experts, ROCm), GTX Titan |
@@ -26,19 +27,30 @@ calls the overclocking menu **Ai Tweaker** (older manuals and reviews: Extreme T
 
 ## What to expect
 
-Baseline (2026-11-26, `uv run z2e/bench/bench.py run`, no Docker containers running):
+Baselines (2026-11-26, `uv run z2e/bench/bench.py run`, no Docker containers running, CPU at stock with PBO Auto):
 
-| Test | Result | Relevant for |
-| --- | --- | --- |
-| Memory read / triad, 32 threads (1 per core) | 78.7 / 59.4 GB/s (theoretical 110.9 GB/s) | LLMs on the CPU |
-| Memory read, 8 threads (1 per CCX, the CPUs of the CPU expert pool) | 84.8 GB/s | MoE experts on the CPU |
-| Memory latency | 91.2 ns | games, MoE experts on the CPU |
-| 1 thread: DGEMM / AVX2 FMA / sysbench | 53-55 GFLOPS / 66 GFLOPS (4.10 GHz) / 1810-1914 events/s; up to 4.44 GHz | games |
-| 32 threads: AVX2 FMA / DGEMM | **1952 GFLOPS at 3.81 GHz, 126 W**, Tctl 68 °C / 964-1017 GFLOPS | FP64 simulations |
+| Test | Stock DDR4-2666 | DDR4-3466 CL20 (Auto timings) | Relevant for |
+| --- | --- | --- | --- |
+| Memory read / triad, 32 threads (1 per core) | 64.1 / 47.6 GB/s (theoretical 85.3) | 78.7 / 59.4 GB/s (theoretical 110.9) | LLMs on the CPU |
+| Memory read, 8 threads (1 per CCX, the CPUs of the CPU expert pool) | 66.6 GB/s | 84.8 GB/s (+27 %) | MoE experts on the CPU |
+| Memory latency | 107.1 ns | 91.2 ns (−15 %) | games, MoE experts on the CPU |
+| 1 thread: DGEMM / AVX2 FMA / sysbench | 55-56 GFLOPS / 66 GFLOPS (4.10 GHz) / 1884 events/s | 53-55 GFLOPS / 66 GFLOPS (4.10 GHz) / 1810-1914 events/s; up to 4.44 GHz | games |
+| 32 threads: AVX2 FMA / DGEMM | **1978 GFLOPS at 3.86 GHz, 134 W** + 6 W SoC / 999-1038 GFLOPS | **1952 GFLOPS at 3.81 GHz, 126 W** + 22 W SoC, Tctl 68 °C / 964-1017 GFLOPS | FP64 simulations |
+
+- **The memory overclock gave what its clock promised**: +23-27 % bandwidth for +30 % transfer rate, −15 % latency,
+  and in vllm-rtx3090-flash-next +7-16 % decode (below). The timings were Auto, i.e. as loose in nanoseconds as at
+  2666 ([RAM.md](RAM.md#what-auto-uses-zentimings-2026-11-26)).
+- **It cost ~1.4 % of all-core clock** (3.81 vs 3.86 GHz in `fma_all`, Vcore 1.147 vs 1.172 V): the higher SOC
+  voltage (1.03 V instead of 0.885 V) takes 16 W more SoC power, and the boost algorithm then gives the cores a little
+  less voltage. With a per-CCX overclock (the fp64 profile of [CPU.md](CPU.md)) the voltage is set manually, so this
+  does not apply there.
+- The single-thread differences (+4 % at stock in sysbench and DGEMM) are not from the memory: the mean clock of all
+  cores was higher in the 3466 run (2424 vs 2247 MHz during sysbench), so something else probably ran then. A new 3466
+  run is the first step of [RAM.md](RAM.md#step-0-preparations).
 
 | Goal | What limits it | What helps | Expected gain (my estimate) |
 | --- | --- | --- | --- |
-| **LLMs** (MoE experts on the CPU) | the RAM bandwidth that 8 threads reach, which depends on the latency too | RAM: frequency (3600, maybe 3733), timings, tRFC; a little: CPU clock and EPP `performance` | **+5-10 % bandwidth → +3-6 % decode** (the memory is already at 3466) |
+| **LLMs** (MoE experts on the CPU) | the RAM bandwidth that 8 threads reach, which depends on the latency too | RAM: back to 3466 first (+27 % bandwidth, +7-16 % decode, measured), then frequency (3600, maybe 3733), timings, tRFC; a little: CPU clock and EPP `performance` | over 3466: **+5-10 % bandwidth → +2-5 % decode** |
 | **Games** | single-thread clock and **memory latency** | RAM timings (latency), then PBO +200 MHz, EPP `performance` | latency −8-12 %; 1T clock +0-3 % |
 | **FP64 simulations** | the all-core clock under AVX2, which the boost algorithm caps at 3.81 GHz long before the 280 W power limit | per-CCX manual overclock (4.1-4.25 GHz); PBO scalar a little | **+8-12 %** in the fp64 BIOS profile |
 
@@ -51,9 +63,10 @@ Its decode trace (2026-11-24) shows that the CPU experts take ~32 ms of a ~53 ms
 the experts at 61-63 GB/s of the ~71 GB/s that plain loads reach with the same 8 threads, and that the RAM is idle
 ~40 % of the step while the GPU computes. So the decode is bound by the RAM bandwidth that 8 threads reach:
 
-- **Bandwidth.** The CPU part shrinks about in proportion to the bandwidth, and the rest of the step does not, so
-  +5-10 % bandwidth gives roughly +3-6 % decode. (The flash-next README assumes DDR4-2666; the modules already run at
-  3466, per dmidecode, so its "+20 % from DDR4-3200" idea is already used up.)
+- **Bandwidth.** The CPU part shrinks about in proportion to the bandwidth, and the rest of the step does not.
+  Measured: from 2666 to 3466 (+27 % with 8 threads), flash-next decoded 7-16 % faster (chat 54.3 → 60.4, generation
+  at 6.4k 67.9 → 72.4, edits 69.8 → 81.0 t/s, same images, 2026-11-24/25 in its README). That is 0.26-0.6 % of decode
+  per % of bandwidth, so +5-10 % bandwidth over 3466 should give roughly +2-5 % decode.
 - **Latency matters as well.** One Zen 2 core can only keep a limited number of cache misses in flight, so the
   bandwidth of each of the 8 threads is about that number x 64 bytes / latency. Lower latency (tighter timings,
   tRFC, a higher FCLK) therefore raises the pool's bandwidth even without a higher transfer rate. This is why the RAM
@@ -77,8 +90,11 @@ after each RAM step. Retune the pool's thread count afterwards, as the flash-nex
 
 ## Preparations
 
-1. **Save the current BIOS settings**: Tool > ASUS User Profile > save to profile 1 ("agx.fi 3466") **and** to a USB
-   stick (the profiles are lost when the BIOS is flashed). Photograph the Ai Tweaker pages, too.
+1. **Save the BIOS settings**: Tool > ASUS User Profile > save the 3466 settings to profile 1 ("agx.fi 3466") **and**
+   to a USB stick (the profiles are lost when the BIOS is flashed). Photograph the Ai Tweaker pages, too. The computer
+   is at stock since 2026-11-26; if the 3466 settings were not saved, re-enter them from
+   [agx.fi](https://agx.fi/it/hardware.html#bios-settings) and check them against the ZenTimings report
+   ([RAM.md](RAM.md#step-0-preparations)).
 2. **Windows and BitLocker**: changes to the BIOS can make BitLocker ask for the recovery key. Have the key at hand
    (Microsoft account or a printout) before the first boot to Windows after a change.
 3. **Linux packages**:
@@ -88,11 +104,12 @@ after each RAM step. Retune the pool's thread count afterwards, as the flash-nex
    ```
    mprime (Prime95 for Linux) from [mersenne.org](https://www.mersenne.org/download/), and y-cruncher from [numberworld.org](http://www.numberworld.org/y-cruncher/) (static Linux build; extract it into
    its own directory). [OCCT](https://ocbase.com/) has a Linux version too.
-4. **Windows tools** (optional, but ZenTimings is needed in [RAM.md](RAM.md) Step 0):
+4. **Windows tools** (optional, but ZenTimings is needed after each RAM step: its JSON export goes into
+   [`zentimings/`](zentimings)):
    [ZenTimings](https://github.com/irusanov/ZenTimings), [HWiNFO64](https://www.hwinfo.com/),
    [TestMem5](https://github.com/CoolCmd/TestMem5) with the 1usmus_v3 and anta777 configs,
    [y-cruncher](http://www.numberworld.org/y-cruncher/), [CoreCycler](https://github.com/sp00n/corecycler).
-5. **Benchmarks**: `uv sync`, then one baseline run before any change (already done for 2026-11-26).
+5. **Benchmarks**: `uv sync`, then one baseline run before any change (done on 2026-11-26 for stock and for 3466).
 6. **Before each test**: stop vLLM (`docker compose stop` in its directory) and other heavy programs; the results
    vary by 2-5 % from run to run anyway, so repeat a run when a difference is small.
 
@@ -119,6 +136,7 @@ uv run z2e/bench/bench.py run --label quick-test --quick    # ~2 min instead of 
 uv run z2e/bench/bench.py compare --relative                # table of all runs, in % of the first
 uv run z2e/bench/monitor.py                                 # live sensors and ECC errors during a stress test
 uv run z2e/bench/corecycle.py --minutes 2                   # per-core stability test (PBO boost, per-CCX ratios)
+uv run z2e/zentimings/zentimings.py --diff                  # the memory settings of the ZenTimings reports
 ```
 
 | Script | What it does |
@@ -127,6 +145,7 @@ uv run z2e/bench/corecycle.py --minutes 2                   # per-core stability
 | [`monitor.py`](bench/monitor.py) | prints Tctl, Tccd, Vcore, SoC voltage, core/SoC power, VRM, DIMM and water temperatures, clocks and the ECC errors every 2 s; warns about new ECC errors, hot CPU or DIMMs; optional CSV log |
 | [`corecycle.py`](bench/corecycle.py) | loads one core at a time (stress-ng with verification, or any command) and reports its clock, the voltage and failures; the Linux counterpart of CoreCycler |
 | [`sensors.py`](bench/sensors.py) | the sysfs readers used by the others (no root needed) |
+| [`zentimings.py`](zentimings/zentimings.py) | reads the JSON reports of ZenTimings (Windows; CRLF or LF) and prints the clocks, voltages, timings (also in ns), termination and drive strengths, side by side; `--diff` for the differences only |
 
 The C benchmarks are compiled with `gcc -O3 -march=native -fopenmp` into `bench/build/` on the first run.
 The `fma_all` test is the FP64 ceiling: 16 FLOP per cycle per core, so its GFLOPS / 512 is the effective all-core
