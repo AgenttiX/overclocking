@@ -1,0 +1,25 @@
+# Fan control of ThinkPad T480 with thinkfan, installed as /etc/thinkfan.yaml
+# The firmware stays at ~3600 rpm with the CPU held at 72 °C.
+
+sensors:
+  # The CPU package. The hwmon number can change at boot, so the sensor is found by its name.
+  - hwmon: /sys/class/hwmon
+    name: coretemp
+    indices: [1]
+
+fans:
+  - tpacpi: /proc/acpi/ibm/fan
+
+levels:
+  # [level, back to the previous level below this °C, to the next level at this °C]
+  # The firmware controls the fan when the laptop is idle or lightly loaded.
+  - ["level auto", 0, 70]
+  # Level 7 (~4000 rpm) is the fastest regular level.
+  # If this is set as the highest level, then the package stays at 69-75 °C,
+  # so in that case this level is kept until the load ends.
+  - ["level 7", 62, 80]
+  # "man thinkfan.conf" has this note on "level full-speed":
+  # "Note that this will run the fan out of specification and cause increased wear,
+  # though it may be helpful to combat thermal throttling."
+  # On this laptop, it's ~4900 rpm.
+  - ["level full-speed", 72, 32767]

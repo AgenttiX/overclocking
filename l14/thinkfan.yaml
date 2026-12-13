@@ -1,0 +1,18 @@
+sensors:
+  # The CPU package. The hwmon number can change at boot, so the sensor is found by its name.
+  - hwmon: /sys/class/hwmon
+    name: coretemp
+    indices: [1]
+
+fans:
+  - tpacpi: /proc/acpi/ibm/fan
+
+levels:
+  # [level, back to the previous level below this °C, to the next level at this °C]
+  # The firmware controls the fan when the laptop is idle or lightly loaded.
+  - ["level auto", 0, 70]
+  - ["level 7", 62, 80]
+  # "man thinkfan.conf" has this note on "level full-speed":
+  # "Note that this will run the fan out of specification and cause increased wear,
+  # though it may be helpful to combat thermal throttling."
+  - ["level full-speed", 72, 32767]
