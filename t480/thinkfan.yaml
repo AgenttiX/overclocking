@@ -1,5 +1,10 @@
 # Fan control of ThinkPad T480 with thinkfan, installed as /etc/thinkfan.yaml
-# The firmware stays at ~3600 rpm with the CPU held at 72 °C.
+# The firmware stays at ~3600 rpm with the CPU held at 72 °C (the trip point of throttled.conf).
+# Measured with Qwen4-35B-A3B in vLLM (../agx-ai/vllm-t480/README.md): level 7 (~4000 rpm, the fastest regular level)
+# gave chat +7 % and prompts +10 % over the firmware, "level full-speed" (~4900 rpm) +14 % and +23 % (2026-12-10).
+# "man thinkfan.conf" has this note on "level full-speed":
+# "Note that this will run the fan out of specification and cause increased wear,
+# though it may be helpful to combat thermal throttling."
 
 sensors:
   # The CPU package. The hwmon number can change at boot, so the sensor is found by its name.
@@ -13,13 +18,7 @@ fans:
 levels:
   # [level, back to the previous level below this °C, to the next level at this °C]
   # The firmware controls the fan when the laptop is idle or lightly loaded.
-  - ["level auto", 0, 70]
-  # Level 7 (~4000 rpm) is the fastest regular level.
-  # If this is set as the highest level, then the package stays at 69-75 °C,
-  # so in that case this level is kept until the load ends.
-  - ["level 7", 62, 80]
-  # "man thinkfan.conf" has this note on "level full-speed":
-  # "Note that this will run the fan out of specification and cause increased wear,
-  # though it may be helpful to combat thermal throttling."
-  # On this laptop, it's ~4900 rpm.
-  - ["level full-speed", 72, 32767]
+  - ["level auto", 0, 66]
+  # Under a long load the package stays near the trip point, so this level is kept until the load ends.
+  # 66 °C is below the trip point (needed for trip points down to 69 °C), and 58 °C keeps the 8 °C hysteresis.
+  - ["level full-speed", 58, 32767]
