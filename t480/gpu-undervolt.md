@@ -11,14 +11,16 @@ voltage runs 100 MHz faster. Seen the other way, each clock needs less voltage a
 
 That helps here because the GPU is limited by its temperature. The driver holds it at 70 °C by lowering the clock, to
 ~1200-1350 MHz on average under load instead of the maximum of 1911 MHz
-([README](README.md#the-cpus-temperature-limit-and-undervolt-2026-12-10)). With an offset, it should reach a higher
-clock at the same heat.
+([README](https://github.com/AgenttiX/agx-ai/blob/main/vllm-t480/README.md#the-cpus-temperature-limit-and-undervolt-2026-12-10)). Even alone, with the CPU idle and the fan at
+full speed, it settles at 1250-1300 MHz after ~6 min at 69 °C, after 1760 MHz in the first seconds (2026-12-14,
+[measurement](https://github.com/AgenttiX/agx-ai/blob/main/vllm-t480/README.md#the-gpu-alone-2026-12-14)): its own heat
+is enough to reach the target. With an offset, it should reach a higher clock at the same heat.
 
 - **Prompts should gain the most**, as they are limited by the GPU's arithmetic.
 - **Generation should gain less**: about half of each token is reading the weights from the VRAM, whose clock stays the
   same, and most of the rest is waiting for the CPU.
 - As a comparison, the fan at full speed raised the GPU's clock by ~14 % over fan level 7, with prompts +12 % and chat
-  +6 % ([README](README.md#the-fan-2026-12-10)), but that also cooled the CPU.
+  +6 % ([README](https://github.com/AgenttiX/agx-ai/blob/main/vllm-t480/README.md#the-fan-2026-12-10)), but that also cooled the CPU.
 
 What this GPU does not offer (so guides for other cards do not apply): a limit for the clock (`nvidia-smi -lgc`), a
 power limit (`-pl`), a temperature target (`-gtt`), and readings of the voltage and the power.
@@ -198,7 +200,7 @@ sudo systemctl disable --now gpu-clock-offset.service && sudo python3 vllm-t480/
 add `systemd.mask=gpu-clock-offset.service` to the line that starts with `linux`, and boot with Ctrl+X. Then disable the service
 as above.
 
-When the offset is in use, note it in the [README](README.md) with the measured speeds, and turn it off first when
+When the offset is in use, note it in the [README](https://github.com/AgenttiX/agx-ai/blob/main/vllm-t480/README.md) with the measured speeds, and turn it off first when
 investigating crashes or strange answers.
 
 ## Optional: the memory clock
